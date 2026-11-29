@@ -37,4 +37,11 @@ export class EmailService {
   async getDetailsByIdAndUserId(emailId: string, userId: string): Promise<IEmailWithTriage | null> {
     return this.emailRepository.findDetailsByIdAndUserId(emailId, userId);
   }
+
+  async getThreadDetailsByIdAndUserId(
+    threadId: string,
+    userId: string,
+  ): Promise<IEmailWithTriage[]> {
+    return this.emailRepository.findThreadDetailsByIdAndUserId(threadId, userId);
+  }
 }

@@ -135,4 +135,26 @@ export class EmailRepository {
 
     return email ?? null;
   }
+
+  async findThreadDetailsByIdAndUserId(
+    threadId: string,
+    userId: string,
+  ): Promise<IEmailWithTriage[]> {
+    const $match = {
+      userId: new mongoose.Types.ObjectId(userId),
+      threadId,
+    };
+
+    return Email.aggregate([
+      { $match },
+      { ...TRIAGE_LOOKUP_OBJ },
+      { ...TRIAGE_UNWIND_OBJ },
+      {
+        $sort: {
+          date: 1,
+          _id: 1,
+        },
+      },
+    ]);
+  }
 }

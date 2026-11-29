@@ -18,3 +18,9 @@ export const emailIdParamsSchema = z.object({
 });
 
 export type TEmailIdParams = z.infer<typeof emailIdParamsSchema>;
+
+export const emailThreadIdParamsSchema = z.object({
+  threadId: z.string().min(1).max(100),
+});
+
+export type TEmailThreadIdParams = z.infer<typeof emailThreadIdParamsSchema>;

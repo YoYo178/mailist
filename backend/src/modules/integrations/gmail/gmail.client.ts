@@ -108,4 +108,20 @@ export class GmailClient {
 
     return messages;
   }
+
+  async getThread(accessToken: string, threadId: string): Promise<gmail_v1.Schema$Thread> {
+    const gmail = this.getClient(accessToken);
+
+    const { data } = await this.withRetry(
+      () =>
+        gmail.users.threads.get({
+          userId: 'me',
+          id: threadId,
+          format: 'full',
+        }),
+      'getThread',
+    );
+
+    return data;
+  }
 }
