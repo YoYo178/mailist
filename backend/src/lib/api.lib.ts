@@ -42,12 +42,13 @@ export class ApiError<T = null> extends Error {
 
 // API Response
 
-interface IApiRedirectReponse {
+const REDIRECT_STATUS_SET = new Set<number>(REDIRECT_STATUS_CODES);
+interface IApiRedirectResponse {
   statusCode: (typeof REDIRECT_STATUS_CODES)[number];
   targetUrl: string;
 }
-function isRedirectResponse(result: TApiResponse): result is IApiRedirectReponse {
-  return new Set<number>(REDIRECT_STATUS_CODES).has(result.statusCode);
+function isRedirectResponse(result: TApiResponse): result is IApiRedirectResponse {
+  return REDIRECT_STATUS_SET.has(result.statusCode);
 }
 
 interface IApiNoContentResponse {
@@ -76,7 +77,7 @@ export type TApiResponse<T = unknown> =
   | IApiSuccessResponse<T>
   | IApiFailResponse<T>
   | IApiNoContentResponse
-  | IApiRedirectReponse;
+  | IApiRedirectResponse;
 
 type ControllerFn = (...args: Parameters<RequestHandler>) => TApiResponse | Promise<TApiResponse>;
 export function routeWrapper(handlerFn: ControllerFn) {

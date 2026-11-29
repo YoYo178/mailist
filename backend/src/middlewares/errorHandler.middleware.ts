@@ -3,7 +3,7 @@ import { getProcessedErrors } from '@/lib/zod.lib.js';
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 
-async function errorHandler(err: Error, _req: Request, res: Response, _next: NextFunction) {
+function errorHandler(err: Error, _req: Request, res: Response, _next: NextFunction) {
   // Handle validation errors
   if (err instanceof ZodError) {
     console.error('[Validation] An error occured: ', err);

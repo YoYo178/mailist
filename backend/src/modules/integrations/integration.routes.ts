@@ -7,6 +7,6 @@ const router: Router = Router();
 
 router.use('/gmail', gmailRouter);
 
-router.use('/', routeWrapper(integrationController.listIntegrations));
+router.get('/', routeWrapper(integrationController.listIntegrations));
 
 export default router;
