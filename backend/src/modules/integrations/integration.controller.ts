@@ -1,5 +1,6 @@
 import type { TApiResponse } from '@/lib/api.lib.js';
 import { PROVIDERS } from './gmail/gmail.model.js';
+import { HttpStatus } from '@/lib/http.lib.js';
 
 export class IntegrationController {
   constructor() {
@@ -13,7 +14,7 @@ export class IntegrationController {
   listIntegrations(): TApiResponse {
     return {
       success: true,
-      statusCode: 200,
+      statusCode: HttpStatus.OK,
       message: 'Integrations fetched successfully',
       data: {
         supportedIntegrations: PROVIDERS,

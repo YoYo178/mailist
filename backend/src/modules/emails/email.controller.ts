@@ -4,6 +4,7 @@ import { UnauthorizedUserError } from '../auth/auth.errors.js';
 import { EmailNotFoundError } from './email.errors.js';
 import { emailIdParamsSchema, emailListQuerySchema } from './email.schemas.js';
 import type { EmailService } from './email.service.js';
+import { HttpStatus } from '@/lib/http.lib.js';
 
 export class EmailController {
   constructor(private emailService: EmailService) {
@@ -27,7 +28,7 @@ export class EmailController {
 
     return {
       success: true,
-      statusCode: 200,
+      statusCode: HttpStatus.OK,
       message: 'Inbox retrieved successfully',
       data: result,
     };
@@ -44,7 +45,7 @@ export class EmailController {
 
     return {
       success: true,
-      statusCode: 200,
+      statusCode: HttpStatus.OK,
       message: 'Email retrieved successfully',
       data: email,
     };
