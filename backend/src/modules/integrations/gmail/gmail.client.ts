@@ -1,4 +1,6 @@
 import { type gmail_v1, google } from 'googleapis';
+import { MAX_ATTEMPTS } from './gmail.config.js';
+import { getBackoffDelay, getRetryAfterMs, isRetryableError } from './gmail.utils.js';
 
 export class GmailClient {
   private getClient(accessToken: string) {
@@ -16,12 +18,38 @@ export class GmailClient {
     return gmail;
   }
 
+  private async withRetry<T>(operation: () => Promise<T>, operationName: string): Promise<T> {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        return await operation();
+      } catch (error: unknown) {
+        if (attempt === MAX_ATTEMPTS || !isRetryableError(error)) {
+          throw error;
+        }
+
+        const delay = getRetryAfterMs(error) ?? getBackoffDelay(attempt);
+
+        console.warn(
+          `[Gmail] ${operationName} failed. Retrying (${attempt}/${MAX_ATTEMPTS - 1}) in ${delay}ms.`,
+        );
+
+        await new Promise<void>((resolve) => setTimeout(resolve, delay));
+      }
+    }
+
+    throw new Error('Unreachable retry state');
+  }
+
   async getProfile(accessToken: string): Promise<gmail_v1.Schema$Profile> {
     const gmail = this.getClient(accessToken);
 
-    const { data } = await gmail.users.getProfile({
-      userId: 'me',
-    });
+    const { data } = await this.withRetry(
+      () =>
+        gmail.users.getProfile({
+          userId: 'me',
+        }),
+      'getProfile',
+    );
 
     return data;
   }
@@ -36,12 +64,16 @@ export class GmailClient {
   ): Promise<gmail_v1.Schema$ListMessagesResponse> {
     const gmail = this.getClient(accessToken);
 
-    const { data } = await gmail.users.messages.list({
-      userId: 'me',
-      maxResults: options?.maxResults ?? 50,
-      pageToken: options?.pageToken ?? '',
-      q: options?.query ?? '',
-    });
+    const { data } = await this.withRetry(
+      () =>
+        gmail.users.messages.list({
+          userId: 'me',
+          maxResults: options?.maxResults ?? 50,
+          pageToken: options?.pageToken ?? '',
+          q: options?.query ?? '',
+        }),
+      'listMessages',
+    );
 
     return data;
   }
@@ -57,11 +89,15 @@ export class GmailClient {
 
       const batchMessages = await Promise.all(
         batch.map(async (id) => {
-          const { data } = await gmail.users.messages.get({
-            userId: 'me',
-            format: 'full',
-            id,
-          });
+          const { data } = await this.withRetry(
+            () =>
+              gmail.users.messages.get({
+                userId: 'me',
+                format: 'full',
+                id,
+              }),
+            `getMessage:${id}`,
+          );
 
           return data;
         }),

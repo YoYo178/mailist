@@ -46,3 +46,19 @@ export interface IAccountStatus {
   lastSyncedAt: IConnectedAccount['lastSyncedAt'];
   syncError: IConnectedAccount['syncError'];
 }
+
+export interface IGmailApiError {
+  code?: string;
+  response?: {
+    status?: number;
+    headers?: {
+      get?: (name: string) => unknown;
+      [key: string]: unknown;
+    };
+    data?: {
+      error?: {
+        errors?: Array<{ reason?: string }>;
+      };
+    };
+  };
+}
