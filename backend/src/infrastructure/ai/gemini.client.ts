@@ -33,7 +33,7 @@ export class GeminiClient implements ILLMProvider {
         },
         ...(request?.signal && {
           abortSignal: request.signal,
-        })
+        }),
       },
     });
 

@@ -55,7 +55,7 @@ export class LLMService {
   constructor(
     private provider: ILLMProvider,
     private llmRepository: LLMRepository,
-  ) { }
+  ) {}
 
   private getAvailableModels(
     models: readonly string[],
