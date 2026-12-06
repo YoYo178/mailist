@@ -1,4 +1,4 @@
-import { emailController } from '@/dependencies/controllers.js';
+import { emailController, triageController } from '@/dependencies/controllers.js';
 import { authMiddleware } from '@/dependencies/middlewares.js';
 import { routeWrapper } from '@/lib/api.lib.js';
 import { Router } from 'express';
@@ -17,6 +17,12 @@ emailRouter.patch(
   '/:emailId/review',
   authMiddleware.authenticate,
   routeWrapper(emailController.updateReviewedStatus),
+);
+
+emailRouter.patch(
+  '/:emailId/action-items/:actionItemId',
+  authMiddleware.authenticate,
+  routeWrapper(triageController.updateActionItemStatus),
 );
 
 emailRouter.get('/:emailId', authMiddleware.authenticate, routeWrapper(emailController.getById));

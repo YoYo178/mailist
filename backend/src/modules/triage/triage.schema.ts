@@ -1,5 +1,6 @@
 import z from 'zod';
-import { TRIAGE_CATEGORIES, TRIAGE_PRIORITIES } from './triage.types.js';
+import { ACTION_ITEM_STATUSES, TRIAGE_CATEGORIES, TRIAGE_PRIORITIES } from './triage.types.js';
+import mongoose from 'mongoose';
 
 export const triageOutputSchema = z.object({
   category: z.enum(TRIAGE_CATEGORIES),
@@ -19,3 +20,14 @@ export const triageOutputSchema = z.object({
 });
 
 export type TTriageOutput = z.infer<typeof triageOutputSchema>;
+
+export const actionItemParamsSchema = z.object({
+  emailId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid email ID',
+  }),
+  actionItemId: z.string().min(1, 'Action item ID is required'),
+});
+
+export const updateActionItemStatusBodySchema = z.object({
+  status: z.enum(ACTION_ITEM_STATUSES),
+});

@@ -30,9 +30,15 @@ export const TRIAGE_CATEGORIES = [
 ] as const;
 export type TTriageCategory = (typeof TRIAGE_CATEGORIES)[number];
 
+export const ACTION_ITEM_STATUSES = ['pending', 'in_progress', 'completed', 'dismissed'] as const;
+
+export type TActionItemStatus = (typeof ACTION_ITEM_STATUSES)[number];
+
 export interface ITriageActionItem {
+  id: string;
   description: string;
   deadline: Date | null;
+  status: TActionItemStatus;
 }
 
 export interface ITriage extends IBaseMongoDocumentWithTimestamp {

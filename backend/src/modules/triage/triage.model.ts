@@ -1,5 +1,6 @@
 import { model, Schema } from 'mongoose';
 import {
+  ACTION_ITEM_STATUSES,
   TRIAGE_CATEGORIES,
   TRIAGE_PRIORITIES,
   TRIAGE_STATUSES,
@@ -11,6 +12,8 @@ const actionItemSchema = new Schema<ITriageActionItem>(
   {
     description: { type: String, required: true },
     deadline: { type: Date, default: null },
+    id: { type: String, required: true },
+    status: { type: String, enum: ACTION_ITEM_STATUSES, default: 'pending' },
   },
   { _id: false },
 );

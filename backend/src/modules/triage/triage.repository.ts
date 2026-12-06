@@ -1,5 +1,5 @@
 import { Triage } from './triage.model.js';
-import type { ITriage, TTriageStatus } from './triage.types.js';
+import type { ITriage, TActionItemStatus, TTriageStatus } from './triage.types.js';
 
 export class TriageRepository {
   async create(userId: ITriage['userId'], emailId: ITriage['emailId']) {
@@ -74,6 +74,30 @@ export class TriageRepository {
         $set: {
           status: 'processing',
           error: null,
+        },
+      },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      },
+    ).exec();
+  }
+
+  async updateActionItemStatus(
+    emailId: string,
+    userId: string,
+    actionItemId: string,
+    status: TActionItemStatus,
+  ) {
+    return Triage.findOneAndUpdate(
+      {
+        emailId,
+        userId,
+        'actionItems.id': actionItemId,
+      },
+      {
+        $set: {
+          'actionItems.$.status': status,
         },
       },
       {

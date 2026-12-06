@@ -3,6 +3,8 @@ import type { EmailService } from '../emails/email.service.js';
 import type { LLMService } from '../llm/llm.service.js';
 import type { TriageRepository } from './triage.repository.js';
 import { triageOutputSchema } from './triage.schema.js';
+import { ActionItemNotFoundError } from './triage.errors.js';
+import type { TActionItemStatus, ITriageActionItem } from './triage.types.js';
 
 export class TriageService {
   constructor(
@@ -24,6 +26,24 @@ export class TriageService {
     if (!triage) return;
 
     try {
+      const threadMessages = await this.emailService.getByThreadId(userId, email.threadId);
+
+      const currentMessageIndex = threadMessages.findIndex(
+        (message) => message._id.toString() === email._id.toString(),
+      );
+
+      const conversationHistory =
+        currentMessageIndex > 0
+          ? threadMessages
+              .slice(0, currentMessageIndex)
+              .slice(-10)
+              .map((message) => ({
+                from: message.from,
+                date: message.date,
+                body: (message.textBody || message.snippet || '').slice(0, 2000),
+              }))
+          : [];
+
       const result = await this.llmService.generate({
         systemInstruction: TRIAGE_SYSTEM_PROMPT,
         prompt: JSON.stringify({
@@ -32,14 +52,24 @@ export class TriageService {
           subject: email.subject,
           date: email.date,
           body: email.textBody || email.snippet,
+          conversationHistory,
         }),
         responseSchema: triageOutputSchema,
       });
 
-      const actionItems = result.actionItems.map((item) => ({
-        description: item.description,
-        deadline: item.deadline ? new Date(item.deadline) : null,
-      }));
+      const actionItems = result.actionItems.map((item) => {
+        const existingItem = triage.actionItems.find(
+          (existing) =>
+            existing.description.trim().toLowerCase() === item.description.trim().toLowerCase(),
+        );
+
+        return {
+          id: existingItem?.id ?? crypto.randomUUID(),
+          description: item.description,
+          deadline: item.deadline ? new Date(item.deadline) : null,
+          status: existingItem?.status ?? 'pending',
+        };
+      });
 
       await this.triageRepository.updateResult(emailId, {
         ...result,
@@ -56,5 +86,27 @@ export class TriageService {
 
       throw error;
     }
+  }
+
+  async updateActionItemStatus(
+    emailId: string,
+    userId: string,
+    actionItemId: string,
+    status: TActionItemStatus,
+  ): Promise<ITriageActionItem> {
+    const updatedTriage = await this.triageRepository.updateActionItemStatus(
+      emailId,
+      userId,
+      actionItemId,
+      status,
+    );
+
+    if (!updatedTriage) throw ActionItemNotFoundError();
+
+    const updatedItem = updatedTriage.actionItems.find((item) => item.id === actionItemId);
+
+    if (!updatedItem) throw ActionItemNotFoundError();
+
+    return updatedItem;
   }
 }
