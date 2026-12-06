@@ -2,7 +2,6 @@ import type { TApiResponse } from '@/lib/api.lib.js';
 import { HttpStatus } from '@/lib/http.lib.js';
 import type { Request } from 'express';
 import { UnauthorizedUserError } from '../auth/auth.errors.js';
-import type { GmailService } from '../integrations/gmail/gmail.service.js';
 import { EmailNotFoundError } from './email.errors.js';
 import {
   emailIdParamsSchema,
@@ -13,10 +12,7 @@ import {
 import type { EmailService } from './email.service.js';
 
 export class EmailController {
-  constructor(
-    private emailService: EmailService,
-    private gmailService: GmailService,
-  ) {
+  constructor(private emailService: EmailService) {
     this.bindMethods();
   }
 
@@ -70,13 +66,6 @@ export class EmailController {
     const userId = req.user._id.toString();
 
     let emails = await this.emailService.getThreadDetailsByIdAndUserId(threadId, userId);
-
-    if (!emails.length) {
-      // TODO: find a way to eliminate the GmailService dependency in EmailController, or create the IIntegrationService interface
-      await this.gmailService.syncThread(userId, threadId);
-
-      emails = await this.emailService.getThreadDetailsByIdAndUserId(threadId, userId);
-    }
 
     if (!emails.length) throw EmailNotFoundError();
 

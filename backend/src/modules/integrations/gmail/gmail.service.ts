@@ -183,6 +183,17 @@ export class GmailService {
             connectedAccountId: account._id,
           }));
 
+          const uniqueThreadIds = [
+            ...new Set(
+              messages.map((message) => message.threadId).filter((id): id is string => Boolean(id)),
+            ),
+          ];
+
+          // Parse threads
+          await Promise.all(
+            uniqueThreadIds.map((threadId) => this.syncThread(account.userId.toString(), threadId)),
+          );
+
           // Don't save if the account was disconnected during synchronization
           if (!(await this.gmailRepository.existsById(accountId))) return;
 

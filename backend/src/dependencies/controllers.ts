@@ -6,7 +6,7 @@ import { authService, emailService, gmailService, triageService } from './servic
 import { TriageController } from '@/modules/triage/triage.controller.js';
 
 export const authController = new AuthController(authService);
-export const emailController = new EmailController(emailService, gmailService); // TODO: create IIntegrationService
+export const emailController = new EmailController(emailService);
 
 export const integrationController = new IntegrationController();
 export const gmailController = new GmailController(gmailService);
