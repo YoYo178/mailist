@@ -9,7 +9,7 @@ import {
   emailListQuerySchema,
   emailReviewedBodySchema,
   emailThreadIdParamsSchema,
-} from './email.schemas.js';
+} from './email.schema.js';
 import type { EmailService } from './email.service.js';
 
 export class EmailController {
