@@ -1,10 +1,10 @@
 import { TRIAGE_SYSTEM_PROMPT } from '@prompts/triage.prompts.js';
 import type { EmailService } from '../emails/email.service.js';
 import type { LLMService } from '../llm/llm.service.js';
+import { ActionItemNotFoundError, TriageNotFoundError } from './triage.errors.js';
 import type { TriageRepository } from './triage.repository.js';
 import { triageOutputSchema } from './triage.schema.js';
-import { ActionItemNotFoundError } from './triage.errors.js';
-import type { TActionItemStatus, ITriageActionItem } from './triage.types.js';
+import type { ITriageActionItem, TActionItemStatus } from './triage.types.js';
 
 export class TriageService {
   constructor(
@@ -108,5 +108,21 @@ export class TriageService {
     if (!updatedItem) throw ActionItemNotFoundError();
 
     return updatedItem;
+  }
+
+  async updateSuggestedReply(
+    emailId: string,
+    userId: string,
+    suggestedReply: string | null,
+  ): Promise<string | null> {
+    const updatedTriage = await this.triageRepository.updateSuggestedReply(
+      emailId,
+      userId,
+      suggestedReply,
+    );
+
+    if (!updatedTriage) throw TriageNotFoundError();
+
+    return updatedTriage.suggestedReply;
   }
 }

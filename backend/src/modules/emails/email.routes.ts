@@ -25,6 +25,12 @@ emailRouter.patch(
   routeWrapper(triageController.updateActionItemStatus),
 );
 
+emailRouter.patch(
+  '/:emailId/suggested-reply',
+  authMiddleware.authenticate,
+  routeWrapper(triageController.updateSuggestedReply),
+);
+
 emailRouter.get('/:emailId', authMiddleware.authenticate, routeWrapper(emailController.getById));
 
 export default emailRouter;

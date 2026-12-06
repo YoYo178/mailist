@@ -106,4 +106,21 @@ export class TriageRepository {
       },
     ).exec();
   }
+  async updateSuggestedReply(emailId: string, userId: string, suggestedReply: string | null) {
+    return Triage.findOneAndUpdate(
+      {
+        emailId,
+        userId,
+      },
+      {
+        $set: {
+          suggestedReply,
+        },
+      },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      },
+    ).exec();
+  }
 }

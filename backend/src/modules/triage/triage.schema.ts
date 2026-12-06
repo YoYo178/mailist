@@ -31,3 +31,13 @@ export const actionItemParamsSchema = z.object({
 export const updateActionItemStatusBodySchema = z.object({
   status: z.enum(ACTION_ITEM_STATUSES),
 });
+
+export const emailIdParamsSchema = z.object({
+  emailId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid email ID',
+  }),
+});
+
+export const updateSuggestedReplyBodySchema = z.object({
+  suggestedReply: z.string().trim().max(10000).nullable(),
+});
