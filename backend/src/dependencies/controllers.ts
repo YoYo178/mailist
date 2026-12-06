@@ -5,7 +5,7 @@ import { IntegrationController } from '@/modules/integrations/integration.contro
 import { authService, emailService, gmailService } from './services.js';
 
 export const authController = new AuthController(authService);
-export const emailController = new EmailController(emailService);
+export const emailController = new EmailController(emailService, gmailService); // TODO: create IIntegrationService
 
 export const integrationController = new IntegrationController();
 export const gmailController = new GmailController(gmailService);

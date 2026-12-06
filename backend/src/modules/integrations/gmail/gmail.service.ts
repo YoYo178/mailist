@@ -248,6 +248,50 @@ export class GmailService {
     }
   }
 
+  async syncThread(userId: string, threadId: string): Promise<void> {
+    const account = await this.gmailRepository.findByUserIdWithTokens(userId);
+
+    if (!account) throw GmailAccountNotFoundError();
+
+    const accountId = account._id.toString();
+
+    const accessToken = await this.getValidAccessToken(accountId);
+
+    const thread = await this.gmailClient.getThread(accessToken, threadId);
+
+    if (!thread.messages?.length) return;
+
+    const parsedMessages = thread.messages.map((message) => ({
+      ...this.gmailParser.parse(message),
+      userId: account.userId,
+      connectedAccountId: account._id,
+    }));
+
+    // Don't persist messages if the account was disconnected during retrieval.
+    if (!(await this.gmailRepository.existsById(accountId))) return;
+
+    const savedEmails = await this.emailService.saveMany(parsedMessages);
+
+    // Clean up if disconnection happened while persistence was in progress.
+    if (!(await this.gmailRepository.existsById(accountId))) {
+      await this.emailService.deleteByConnectedAccountId(accountId);
+      return;
+    }
+
+    await this.emailTriageQueue.addBulk(
+      savedEmails.map((email) => ({
+        name: 'triage-email',
+        data: {
+          emailId: email._id.toString(),
+          userId,
+        },
+        opts: {
+          jobId: `triage-${email._id.toString()}`,
+        },
+      })),
+    );
+  }
+
   async enqueueSync(userId: string): Promise<void> {
     await this.emailSyncQueue.add('initial-sync', { userId });
   }
