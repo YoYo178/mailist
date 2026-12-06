@@ -7,6 +7,7 @@ import { EmailNotFoundError } from './email.errors.js';
 import {
   emailIdParamsSchema,
   emailListQuerySchema,
+  emailReviewedBodySchema,
   emailThreadIdParamsSchema,
 } from './email.schemas.js';
 import type { EmailService } from './email.service.js';
@@ -23,16 +24,18 @@ export class EmailController {
     this.getInbox = this.getInbox.bind(this);
     this.getById = this.getById.bind(this);
     this.getThreadById = this.getThreadById.bind(this);
+    this.updateReviewedStatus = this.updateReviewedStatus.bind(this);
   }
 
   async getInbox(req: Request): Promise<TApiResponse> {
     if (!req.user?._id) throw UnauthorizedUserError();
 
-    const { page, limit, priority, category } = emailListQuerySchema.parse(req.query);
+    const { page, limit, priority, category, reviewed } = emailListQuerySchema.parse(req.query);
 
     const result = await this.emailService.getInbox(req.user._id.toString(), page, limit, {
       ...(priority !== undefined && { priority }),
       ...(category !== undefined && { category }),
+      ...(reviewed !== undefined && { reviewed }),
     });
 
     return {
@@ -85,6 +88,29 @@ export class EmailController {
         threadId,
         messages: emails,
       },
+    };
+  }
+
+  async updateReviewedStatus(req: Request): Promise<TApiResponse> {
+    if (!req.user?._id) throw UnauthorizedUserError();
+
+    const { emailId } = emailIdParamsSchema.parse(req.params);
+
+    const { reviewed } = emailReviewedBodySchema.parse(req.body);
+
+    const email = await this.emailService.updateReviewedStatus(
+      emailId,
+      req.user._id.toString(),
+      reviewed,
+    );
+
+    if (!email) throw EmailNotFoundError();
+
+    return {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: `Email marked as ${reviewed ? 'reviewed' : 'unreviewed'}`,
+      data: email,
     };
   }
 }

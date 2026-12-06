@@ -80,6 +80,9 @@ export class EmailRepository {
   ): Promise<IEmailListResult> {
     const $match: Record<string, unknown> = {
       userId: new mongoose.Types.ObjectId(userId),
+      ...(filters.reviewed !== undefined && {
+        reviewedAt: filters.reviewed ? { $ne: null } : null,
+      }),
     };
 
     const triageFilters: Record<string, unknown> = {};
@@ -156,5 +159,26 @@ export class EmailRepository {
         },
       },
     ]);
+  }
+
+  async updateReviewedStatus(
+    emailId: string,
+    userId: string,
+    reviewed: boolean,
+  ): Promise<IEmail | null> {
+    return Email.findOneAndUpdate(
+      {
+        _id: new mongoose.Types.ObjectId(emailId),
+        userId: new mongoose.Types.ObjectId(userId),
+      },
+      {
+        $set: {
+          reviewedAt: reviewed ? new Date() : null,
+        },
+      },
+      {
+        returnDocument: 'after',
+      },
+    ).exec();
   }
 }

@@ -28,9 +28,11 @@ interface IEmail extends IBaseMongoDocumentWithTimestamp {
   snippet: string | null;
 
   attachments: IParsedGmailMessage['attachments'];
+
+  reviewedAt: Date | null;
 }
 
-export type TInputEmail = Omit<IEmail, TMongoFieldsWithTimestamp>;
+export type TInputEmail = Omit<IEmail, TMongoFieldsWithTimestamp | 'reviewedAt'>;
 
 const emailSchema = new Schema<IEmail>(
   {
@@ -67,6 +69,8 @@ const emailSchema = new Schema<IEmail>(
       ],
       default: [],
     },
+
+    reviewedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

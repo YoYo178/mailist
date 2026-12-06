@@ -4,6 +4,7 @@ import type { IEmail } from './email.model.js';
 export interface IEmailListFilters {
   priority?: TTriagePriority;
   category?: TTriageCategory;
+  reviewed?: boolean;
 }
 
 export interface IEmailWithTriage extends IEmail {

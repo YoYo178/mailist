@@ -13,6 +13,12 @@ emailRouter.get(
   routeWrapper(emailController.getThreadById),
 );
 
+emailRouter.patch(
+  '/:emailId/review',
+  authMiddleware.authenticate,
+  routeWrapper(emailController.updateReviewedStatus),
+);
+
 emailRouter.get('/:emailId', authMiddleware.authenticate, routeWrapper(emailController.getById));
 
 export default emailRouter;

@@ -44,4 +44,12 @@ export class EmailService {
   ): Promise<IEmailWithTriage[]> {
     return this.emailRepository.findThreadDetailsByIdAndUserId(threadId, userId);
   }
+
+  async updateReviewedStatus(
+    emailId: string,
+    userId: string,
+    reviewed: boolean,
+  ): Promise<IEmail | null> {
+    return this.emailRepository.updateReviewedStatus(emailId, userId, reviewed);
+  }
 }

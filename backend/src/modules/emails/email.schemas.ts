@@ -9,6 +9,11 @@ export const emailListQuerySchema = z.object({
   priority: z.enum(TRIAGE_PRIORITIES).optional(),
 
   category: z.enum(TRIAGE_CATEGORIES).optional(),
+
+  reviewed: z
+    .enum(['false', 'true'])
+    .transform((value) => value === 'true')
+    .optional(),
 });
 
 export type TEmailListQuery = z.infer<typeof emailListQuerySchema>;
@@ -24,3 +29,9 @@ export const emailThreadIdParamsSchema = z.object({
 });
 
 export type TEmailThreadIdParams = z.infer<typeof emailThreadIdParamsSchema>;
+
+export const emailReviewedBodySchema = z.object({
+  reviewed: z.boolean(),
+});
+
+export type TEmailReviewedBody = z.infer<typeof emailReviewedBodySchema>;
