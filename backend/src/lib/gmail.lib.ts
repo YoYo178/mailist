@@ -4,7 +4,7 @@ import {
   RETRYABLE_GOOGLE_REASONS,
   RETRYABLE_NETWORK_ERRORS,
 } from '@/config/gmail.config.js';
-import type { IGmailApiError } from './gmail.types.js';
+import type { IGmailApiError } from '@/modules/integrations/gmail/gmail.types.js';
 
 export function isRetryableError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;

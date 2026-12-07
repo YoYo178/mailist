@@ -1,9 +1,9 @@
+import type { GmailClient } from '@/infrastructure/google/gmail.client.js';
 import type { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
 import type { EmailService } from '@/modules/emails/email.service.js';
 import type { EmailTriageJobData, EmailTriageJobResult } from '@/modules/triage/triage.types.js';
 import type { Queue } from 'bullmq';
 import mongoose from 'mongoose';
-import type { GmailClient } from './gmail.client.js';
 import {
   GmailAccountNotFoundError,
   GmailReauthorizationRequiredError,
@@ -13,8 +13,8 @@ import {
   InvalidOrExpiredState,
 } from './gmail.errors.js';
 import type { IConnectedAccount } from './gmail.model.js';
-import type { GmailOauthStateService } from './gmail.oauth-state.service.js';
-import type { GmailOauthService } from './gmail.oauth.service.js';
+import type { GmailOauthStateService } from './oauth/gmail.oauth-state.service.js';
+import type { GmailOauthService } from './oauth/gmail.oauth.service.js';
 import type { GmailParser } from './gmail.parser.js';
 import type { GmailRepository } from './gmail.repository.js';
 import type { GmailSyncJobData, GmailSyncJobResult, IAccountStatus } from './gmail.types.js';

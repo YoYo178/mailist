@@ -4,8 +4,8 @@ import { emailTriageQueue } from '@/infrastructure/queue/queues/email-triage.que
 import { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
 import { AuthService } from '@/modules/auth/auth.service.js';
 import { EmailService } from '@/modules/emails/email.service.js';
-import { GmailOauthStateService } from '@/modules/integrations/gmail/gmail.oauth-state.service.js';
-import { GmailOauthService } from '@/modules/integrations/gmail/gmail.oauth.service.js';
+import { GmailOauthStateService } from '@/modules/integrations/gmail/oauth/gmail.oauth-state.service.js';
+import { GmailOauthService } from '@/modules/integrations/gmail/oauth/gmail.oauth.service.js';
 import { GmailService } from '@/modules/integrations/gmail/gmail.service.js';
 import { LLMService } from '@/modules/llm/llm.service.js';
 import { TriageService } from '@/modules/triage/triage.service.js';

@@ -1,7 +1,7 @@
 import env from '@/env.js';
 import { createGoogleOauth2Client } from '@/infrastructure/google/oauth.client.js';
 import type { Auth } from 'googleapis';
-import { InvalidGoogleAccountError, UnverifiedGoogleAccountError } from './gmail.errors.js';
+import { InvalidGoogleAccountError, UnverifiedGoogleAccountError } from '../gmail.errors.js';
 
 const scopes = ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/gmail.readonly'];
 

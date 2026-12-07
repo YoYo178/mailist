@@ -1,6 +1,6 @@
 import env from '@/env.js';
 import { GeminiClient } from '@/infrastructure/ai/gemini.client.js';
-import { GmailClient } from '@/modules/integrations/gmail/gmail.client.js';
+import { GmailClient } from '@/infrastructure/google/gmail.client.js';
 
 export const gmailClient = new GmailClient();
 

@@ -1,6 +1,6 @@
 import { redis } from '@/infrastructure/redis/connection.js';
 import { randomBytes } from 'crypto';
-import type { IOauthState } from './gmail.types.js';
+import type { IOauthState } from '../gmail.types.js';
 
 export class GmailOauthStateService {
   private createKey(state: string) {

@@ -1,6 +1,6 @@
 import { MAX_ATTEMPTS } from '@/config/gmail.config.js';
+import { getBackoffDelay, getRetryAfterMs, isRetryableError } from '@/lib/gmail.lib.js';
 import { type gmail_v1, google } from 'googleapis';
-import { getBackoffDelay, getRetryAfterMs, isRetryableError } from './gmail.utils.js';
 
 export class GmailClient {
   private getClient(accessToken: string) {
