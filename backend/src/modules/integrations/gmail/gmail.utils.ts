@@ -1,9 +1,9 @@
 import {
-  RETRYABLE_NETWORK_ERRORS,
-  RETRYABLE_GOOGLE_REASONS,
   INITIAL_BACKOFF_MS,
   MAX_BACKOFF_MS,
-} from './gmail.config.js';
+  RETRYABLE_GOOGLE_REASONS,
+  RETRYABLE_NETWORK_ERRORS,
+} from '@/config/gmail.config.js';
 import type { IGmailApiError } from './gmail.types.js';
 
 export function isRetryableError(error: unknown): boolean {
