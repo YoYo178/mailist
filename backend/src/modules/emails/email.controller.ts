@@ -1,7 +1,7 @@
 import type { TApiResponse } from '@/lib/api.lib.js';
 import { HttpStatus } from '@/lib/http.lib.js';
+import { UnauthorizedUserError } from '@/modules/auth/auth.errors.js';
 import type { Request } from 'express';
-import { UnauthorizedUserError } from '../auth/auth.errors.js';
 import { EmailNotFoundError } from './email.errors.js';
 import {
   emailIdParamsSchema,

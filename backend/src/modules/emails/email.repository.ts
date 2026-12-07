@@ -1,5 +1,5 @@
+import { Triage } from '@/modules/triage/triage.model.js';
 import mongoose from 'mongoose';
-import { Triage } from '../triage/triage.model.js';
 import { Email, type IEmail, type TInputEmail } from './email.model.js';
 import type { IEmailListFilters, IEmailListResult, IEmailWithTriage } from './email.types.js';
 

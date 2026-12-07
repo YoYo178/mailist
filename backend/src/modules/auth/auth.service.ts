@@ -1,7 +1,7 @@
 import argon2 from 'argon2';
 
-import type { IUser } from '../users/user.model.js';
-import type { UserService } from '../users/user.service.js';
+import type { IUser } from '@/modules/users/user.model.js';
+import type { UserService } from '@/modules/users/user.service.js';
 import { InvalidLoginError, UserExistsError } from './auth.errors.js';
 import type { TLoginData, TRegisterData } from './auth.schema.js';
 

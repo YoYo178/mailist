@@ -1,6 +1,6 @@
+import type { EmailService } from '@/modules/emails/email.service.js';
+import type { LLMService } from '@/modules/llm/llm.service.js';
 import { TRIAGE_SYSTEM_PROMPT } from '@prompts/triage.prompts.js';
-import type { EmailService } from '../emails/email.service.js';
-import type { LLMService } from '../llm/llm.service.js';
 import { ActionItemNotFoundError, TriageNotFoundError } from './triage.errors.js';
 import type { TriageRepository } from './triage.repository.js';
 import { triageOutputSchema } from './triage.schema.js';

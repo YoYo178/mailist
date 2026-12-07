@@ -1,10 +1,10 @@
+import type { IParsedGmailMessage } from '@/modules/integrations/gmail/gmail.types.js';
 import type {
   IBaseMongoDocumentWithTimestamp,
   TMongoFieldsWithTimestamp,
 } from '@/types/mongodb.types.js';
 import type { Types } from 'mongoose';
 import { model, Schema } from 'mongoose';
-import type { IParsedGmailMessage } from '../integrations/gmail/gmail.types.js';
 
 interface IEmail extends IBaseMongoDocumentWithTimestamp {
   userId: Types.ObjectId;

@@ -1,4 +1,4 @@
-import type { ITriage, TTriageCategory, TTriagePriority } from '../triage/triage.types.js';
+import type { ITriage, TTriageCategory, TTriagePriority } from '@/modules/triage/triage.types.js';
 import type { IEmail } from './email.model.js';
 
 export interface IEmailListFilters {

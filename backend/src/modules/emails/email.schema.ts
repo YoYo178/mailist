@@ -1,5 +1,5 @@
+import { TRIAGE_CATEGORIES, TRIAGE_PRIORITIES } from '@/modules/triage/triage.types.js';
 import z from 'zod';
-import { TRIAGE_CATEGORIES, TRIAGE_PRIORITIES } from '../triage/triage.types.js';
 
 export const emailListQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),

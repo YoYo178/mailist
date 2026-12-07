@@ -1,8 +1,8 @@
 import env from '@/env.js';
 import type { TApiResponse } from '@/lib/api.lib.js';
 import { HttpStatus } from '@/lib/http.lib.js';
+import { UserSerializer } from '@/modules/users/user.serializer.js';
 import type { Request, Response } from 'express';
-import { UserSerializer } from '../users/user.serializer.js';
 import { UnauthorizedUserError } from './auth.errors.js';
 import { loginSchema, registerSchema } from './auth.schema.js';
 import type { AuthService } from './auth.service.js';
