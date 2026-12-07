@@ -19,7 +19,8 @@ export class GmailOauthService {
   }
 
   async exchangeCode(code: string) {
-    const { tokens } = await this.oauth2Client.getToken(code);
+    const client = createGoogleOauth2Client();
+    const { tokens } = await client.getToken(code);
     return tokens;
   }
 
@@ -44,20 +45,15 @@ export class GmailOauthService {
   }
 
   async refreshAccessToken(refreshToken: string) {
-    const oauth2Client = createGoogleOauth2Client();
+    const client = createGoogleOauth2Client();
+    client.setCredentials({ refresh_token: refreshToken });
 
-    oauth2Client.setCredentials({
-      refresh_token: refreshToken,
-    });
-
-    const { credentials } = await oauth2Client.refreshAccessToken();
-
+    const { credentials } = await client.refreshAccessToken();
     return credentials;
   }
 
   async revokeToken(token: string): Promise<void> {
-    const oauthClient = createGoogleOauth2Client();
-
-    await oauthClient.revokeToken(token);
+    const client = createGoogleOauth2Client();
+    await client.revokeToken(token);
   }
 }

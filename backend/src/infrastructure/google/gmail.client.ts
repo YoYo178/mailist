@@ -1,21 +1,17 @@
 import { MAX_ATTEMPTS } from '@/config/gmail.config.js';
 import { getBackoffDelay, getRetryAfterMs, isRetryableError } from '@/lib/gmail.lib.js';
 import { type gmail_v1, google } from 'googleapis';
+import { createGoogleOauth2Client } from './oauth.client.js';
 
 export class GmailClient {
   private getClient(accessToken: string) {
-    const auth = new google.auth.OAuth2();
+    const auth = createGoogleOauth2Client();
+    auth.setCredentials({ access_token: accessToken });
 
-    auth.setCredentials({
-      access_token: accessToken,
-    });
-
-    const gmail = google.gmail({
+    return google.gmail({
       version: 'v1',
       auth,
     });
-
-    return gmail;
   }
 
   private async withRetry<T>(operation: () => Promise<T>, operationName: string): Promise<T> {
