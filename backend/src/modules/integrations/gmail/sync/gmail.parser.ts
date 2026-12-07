@@ -1,5 +1,5 @@
 import type { gmail_v1 } from 'googleapis';
-import type { IParsedGmailAttachment, IParsedGmailMessage } from './gmail.types.js';
+import type { IParsedGmailAttachment, IParsedGmailMessage } from '../gmail.types.js';
 
 function cleanText(text: string | null | undefined): string | null {
   if (!text) return null;
