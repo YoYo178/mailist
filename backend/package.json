@@ -25,15 +25,15 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
-    "@google/genai": "^3.7.0",
+    "@google/genai": "^3.8.0",
     "argon2": "^0.45.2",
-    "bullmq": "^6.7.12",
+    "bullmq": "^6.7.13",
     "connect-redis": "^11.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "googleapis": "^191.0.0",
     "ioredis": "^6.1.1",
-    "mongoose": "^9.13.2",
+    "mongoose": "^9.13.3",
     "redis": "^6.4.0",
     "zod": "^4.6.7"
   },
@@ -41,11 +41,11 @@
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.11",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "tsc-alias": "^1.9.12",
     "tsx": "^4.23.15",
     "typescript": "7.1.0-beta"
   },
-  "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9"
+  "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369"
 }
