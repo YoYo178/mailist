@@ -2,6 +2,7 @@ import { googleOauth2Client } from '@/infrastructure/google/oauth.client.js';
 import { emailSyncQueue } from '@/infrastructure/queue/queues/email-sync.queue.js';
 import { emailTriageQueue } from '@/infrastructure/queue/queues/email-triage.queue.js';
 import { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
+import { AgentOrchestrator } from '@/modules/agents/agent.orchestrator.js';
 import { AuthService } from '@/modules/auth/auth.service.js';
 import { EmailService } from '@/modules/emails/email.service.js';
 import { GmailOauthStateService } from '@/modules/integrations/gmail/oauth/gmail.oauth-state.service.js';
@@ -47,3 +48,4 @@ export const gmailService = new GmailService(
 export const llmService = new LLMService(geminiClient, llmRepository);
 
 export const triageService = new TriageService(triageRepository, emailService, llmService);
+export const agentOrchestrator = new AgentOrchestrator(followUpService);
