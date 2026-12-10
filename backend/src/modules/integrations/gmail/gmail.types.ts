@@ -32,6 +32,7 @@ export interface IParsedGmailMessage {
 
 export interface GmailSyncJobData {
   userId: string;
+  accountId?: string;
 }
 
 export interface GmailSyncJobResult {

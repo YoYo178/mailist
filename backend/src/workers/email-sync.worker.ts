@@ -19,9 +19,9 @@ export const emailSyncWorker = new Worker<GmailSyncJobData, GmailSyncJobResult>(
   async (job) => {
     log('info', `<== Job ${job.id} start`);
 
-    const { userId } = job.data;
+    const { userId, accountId } = job.data;
 
-    await gmailService.syncMessages(userId);
+    await gmailService.syncMessages(userId, accountId);
 
     return {
       success: true,

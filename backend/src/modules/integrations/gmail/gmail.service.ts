@@ -186,12 +186,13 @@ export class GmailService {
     );
   }
 
-  async syncMessages(userId: string) {
+  async syncMessages(userId: string, expectedAccountId?: string) {
     const account = await this.gmailRepository.findByUserIdWithTokens(userId);
 
     if (!account) throw GmailAccountNotFoundError();
 
     const accountId = account._id.toString();
+    if (expectedAccountId && accountId !== expectedAccountId) throw GmailAccountNotFoundError();
 
     const updatedAccount = await this.gmailRepository.updateSyncStatus(accountId, {
       status: 'syncing',
@@ -203,36 +204,33 @@ export class GmailService {
     try {
       const accessToken = await this.getValidAccessToken(accountId);
 
-      let pageToken: string | null = account.syncPageToken ?? null;
+      // Overlap syncs so messages arriving as Gmail builds the result set can be picked up next time.
+      const query = account.lastSyncedAt
+        ? `after:${Math.floor(account.lastSyncedAt.getTime() / 1000) - 300}`
+        : undefined;
+      let pageToken = query ? null : account.syncPageToken ?? null;
+      const syncStartedAt = pageToken ? account.createdAt : new Date();
 
       do {
         const response = await this.gmailClient.listMessages(accessToken, {
           maxResults: 100,
           ...(pageToken && { pageToken }),
+          ...(query && { query }),
         });
 
-        const messageIds = (response.messages ?? [])
-          .map((message) => message.id)
-          .filter((id): id is string => Boolean(id));
-
-        if (messageIds.length) {
-          const uniqueThreadIds = [
-            ...new Set(
-              (response.messages ?? [])
-                .map((message) => message.threadId)
-                .filter((id): id is string => Boolean(id)),
-            ),
-          ];
-
-          // Parse threads
-          await Promise.all(
-            uniqueThreadIds.map((threadId) => this.syncThread(account.userId.toString(), threadId)),
-          );
+        const threadIds = new Set(
+          (response.messages ?? [])
+            .map((message) => message.threadId)
+            .filter((id): id is string => Boolean(id)),
+        );
+        for (const threadId of threadIds) {
+          const thread = await this.gmailClient.getThread(accessToken, threadId);
+          await this.persistAndEnqueueTriage(thread.messages ?? [], account, userId);
         }
 
         const nextPageToken = response.nextPageToken ?? null;
 
-        if (nextPageToken) {
+        if (nextPageToken && !query) {
           const checkpoint = await this.gmailRepository.updateSyncStatus(accountId, {
             status: 'syncing',
             syncPageToken: nextPageToken,
@@ -246,7 +244,7 @@ export class GmailService {
 
       await this.gmailRepository.updateSyncStatus(accountId, {
         status: 'completed',
-        lastSyncedAt: new Date(),
+        lastSyncedAt: syncStartedAt,
         syncError: null,
         syncPageToken: null,
       });
@@ -284,8 +282,16 @@ export class GmailService {
     await this.persistAndEnqueueTriage(thread.messages, account, userId);
   }
 
-  async enqueueSync(userId: string): Promise<void> {
-    await this.emailSyncQueue.add('initial-sync', { userId });
+  async enqueueSync(userId: string) {
+    const account = await this.gmailRepository.findByUserId(userId);
+    if (!account) throw GmailAccountNotFoundError();
+
+    const accountId = account._id.toString();
+    await this.emailSyncQueue.add(
+      'sync-gmail',
+      { userId, accountId },
+      { deduplication: { id: accountId } },
+    );
   }
 
   async disconnectAccount(userId: string): Promise<void> {

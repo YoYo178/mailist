@@ -7,14 +7,42 @@ async function bootstrap() {
   // Initialize workers only after MongoDB is connected
   const { emailTriageWorker } = await import('./email-triage.worker.js');
   const { emailSyncWorker } = await import('./email-sync.worker.js');
+  const { gmailRepository } = await import('@/dependencies/repositories.js');
+  const { gmailService } = await import('@/dependencies/services.js');
 
   console.log('Mailist workers started!');
 
   let shuttingDown = false;
+  let nextPoll: ReturnType<typeof setTimeout> | undefined;
+  let polling: Promise<void>;
+
+  async function queueMailboxSyncs() {
+    try {
+      const userIds = await gmailRepository.listConnectedUsers();
+      for (const userId of userIds) {
+        if (shuttingDown) break;
+        await gmailService.enqueueSync(userId.toString()).catch((error: unknown) => {
+          console.error('Could not queue Gmail sync:', error);
+        });
+      }
+    } catch (error) {
+      console.error('Could not list connected Gmail accounts:', error);
+    } finally {
+      if (!shuttingDown) {
+        nextPoll = setTimeout(() => {
+          polling = queueMailboxSyncs();
+        }, 60_000);
+      }
+    }
+  }
+
+  polling = queueMailboxSyncs();
 
   async function shutdown() {
     if (shuttingDown) return;
     shuttingDown = true;
+    clearTimeout(nextPoll);
+    await polling;
 
     console.log('Shutting down workers...');
 
