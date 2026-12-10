@@ -2,10 +2,6 @@ import z from 'zod';
 import { ACTION_ITEM_STATUSES, TRIAGE_CATEGORIES, TRIAGE_PRIORITIES } from './triage.types.js';
 import mongoose from 'mongoose';
 
-export const triageDecisionSchema = z.object({
-  reason: z.enum(['new_request', 'needs_reply', 'urgency_changed', 'resolved', 'none']),
-});
-
 export const triageOutputSchema = z.object({
   category: z.enum(TRIAGE_CATEGORIES),
 
@@ -24,6 +20,14 @@ export const triageOutputSchema = z.object({
 });
 
 export type TTriageOutput = z.infer<typeof triageOutputSchema>;
+
+export const triageResponseSchema = z.union([
+  z.strictObject({ reason: z.enum(['none']) }),
+  z.strictObject({
+    reason: z.enum(['new_request', 'needs_reply', 'urgency_changed', 'resolved']),
+    triage: triageOutputSchema,
+  }),
+]);
 
 export const actionItemParamsSchema = z.object({
   emailId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {

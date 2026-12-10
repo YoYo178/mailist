@@ -1,10 +1,9 @@
 import type { EmailService } from '@/modules/emails/email.service.js';
 import type { LLMService } from '@/modules/llm/llm.service.js';
-import { TRIAGE_DECISION_SYSTEM_PROMPT } from '@prompts/triage-decision.prompts.js';
 import { TRIAGE_SYSTEM_PROMPT } from '@prompts/triage.prompts.js';
 import { ActionItemNotFoundError, TriageNotFoundError } from './triage.errors.js';
 import type { TriageRepository } from './triage.repository.js';
-import { triageDecisionSchema, triageOutputSchema } from './triage.schema.js';
+import { triageResponseSchema } from './triage.schema.js';
 import type { ITriageActionItem, TActionItemStatus } from './triage.types.js';
 
 export class TriageService {
@@ -55,23 +54,18 @@ export class TriageService {
         body: email.textBody || email.snippet,
         conversationHistory,
       });
-      const decision = await this.llmService.generate({
-        systemInstruction: TRIAGE_DECISION_SYSTEM_PROMPT,
+      const response = await this.llmService.generate({
+        systemInstruction: TRIAGE_SYSTEM_PROMPT,
         prompt,
-        responseSchema: triageDecisionSchema,
+        responseSchema: triageResponseSchema,
       });
 
-      if (decision.reason === 'none') {
+      if (response.reason === 'none') {
         await this.triageRepository.markSkipped(emailId);
         return;
       }
 
-      const result = await this.llmService.generate({
-        systemInstruction: TRIAGE_SYSTEM_PROMPT,
-        prompt,
-        responseSchema: triageOutputSchema,
-      });
-
+      const result = response.triage;
       const actionItems = result.actionItems.map((item) => {
         const existingItem = triage.actionItems.find(
           (existing) =>
