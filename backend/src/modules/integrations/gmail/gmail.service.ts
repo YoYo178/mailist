@@ -1,6 +1,7 @@
 import type { GmailClient } from '@/infrastructure/google/gmail.client.js';
 import type { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
 import type { EmailService } from '@/modules/emails/email.service.js';
+import type { FollowUpRepository } from '@/modules/agents/follow-ups/follow-up.repository.js';
 import type { EmailTriageJobData, EmailTriageJobResult } from '@/modules/triage/triage.types.js';
 import type { Queue } from 'bullmq';
 import type { gmail_v1 } from 'googleapis';
@@ -46,6 +47,7 @@ export class GmailService {
 
     private emailSyncQueue: Queue<GmailSyncJobData, GmailSyncJobResult>,
     private emailTriageQueue: Queue<EmailTriageJobData, EmailTriageJobResult>,
+    private followUps: FollowUpRepository,
   ) {}
 
   async getAuthorizationUrl(userId: string, sessionId: string): Promise<string> {
@@ -319,6 +321,7 @@ export class GmailService {
     await this.emailService.deleteByConnectedAccountId(accountId);
 
     await this.gmailRepository.deleteByUserId(userId);
+    await this.followUps.deleteForAccount(accountId);
   }
 
   async removePendingSyncJobs(userId: string): Promise<void> {

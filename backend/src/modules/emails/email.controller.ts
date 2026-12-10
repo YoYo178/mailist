@@ -1,6 +1,7 @@
 import type { TApiResponse } from '@/lib/api.lib.js';
 import { HttpStatus } from '@/lib/http.lib.js';
 import { UnauthorizedUserError } from '@/modules/auth/auth.errors.js';
+import type { FollowUpRepository } from '@/modules/agents/follow-ups/follow-up.repository.js';
 import type { Request } from 'express';
 import { EmailNotFoundError } from './email.errors.js';
 import {
@@ -12,7 +13,10 @@ import {
 import type { EmailService } from './email.service.js';
 
 export class EmailController {
-  constructor(private emailService: EmailService) {
+  constructor(
+    private emailService: EmailService,
+    private followUps: FollowUpRepository,
+  ) {
     this.bindMethods();
   }
 
@@ -65,9 +69,15 @@ export class EmailController {
     const { threadId } = emailThreadIdParamsSchema.parse(req.params);
     const userId = req.user._id.toString();
 
-    let emails = await this.emailService.getThreadDetailsByIdAndUserId(threadId, userId);
+    const emails = await this.emailService.getThreadDetailsByIdAndUserId(threadId, userId);
+    const firstEmail = emails[0];
+    if (!firstEmail) throw EmailNotFoundError();
 
-    if (!emails.length) throw EmailNotFoundError();
+    const followUp = await this.followUps.find({
+      userId: firstEmail.userId,
+      connectedAccountId: firstEmail.connectedAccountId,
+      threadId,
+    });
 
     return {
       success: true,
@@ -76,6 +86,11 @@ export class EmailController {
       data: {
         threadId,
         messages: emails,
+        followUp: followUp && {
+          description: followUp.description,
+          commitment: followUp.commitment,
+          completion: followUp.completion,
+        },
       },
     };
   }

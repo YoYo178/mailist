@@ -1,4 +1,4 @@
-import { triageService } from '@/dependencies/services.js';
+import { agentOrchestrator, triageService } from '@/dependencies/services.js';
 import env from '@/env.js';
 import { createLogger } from '@/lib/util.lib.js';
 import type { EmailTriageJobData, EmailTriageJobResult } from '@/modules/triage/triage.types.js';
@@ -19,6 +19,7 @@ export const emailTriageWorker = new Worker<EmailTriageJobData, EmailTriageJobRe
     const { emailId, userId } = job.data;
 
     await triageService.processEmail(emailId, userId);
+    await agentOrchestrator.processEmail(emailId, userId);
 
     return {
       success: true,

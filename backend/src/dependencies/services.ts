@@ -16,6 +16,7 @@ import { geminiClient, gmailClient } from './clients.js';
 import { gmailParser } from './parsers.js';
 import {
   emailRepository,
+  followUpRepository,
   gmailRepository,
   llmRepository,
   triageRepository,
@@ -44,6 +45,7 @@ export const gmailService = new GmailService(
 
   emailSyncQueue,
   emailTriageQueue,
+  followUpRepository,
 );
 
 export const llmService = new LLMService(geminiClient, llmRepository);

@@ -31,7 +31,7 @@ export class EmailRepository {
     return Email.find({
       userId: new mongoose.Types.ObjectId(userId),
       threadId,
-    }).sort({ date: 1 });
+    }).sort({ date: 1, _id: 1 });
   }
 
   async upsertMany(emails: TInputEmail[]): Promise<IEmail[]> {
