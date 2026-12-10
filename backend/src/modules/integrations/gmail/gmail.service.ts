@@ -216,11 +216,11 @@ export class GmailService {
           .filter((id): id is string => Boolean(id));
 
         if (messageIds.length) {
-          const messages = await this.gmailClient.getMessages(accessToken, messageIds);
-
           const uniqueThreadIds = [
             ...new Set(
-              messages.map((message) => message.threadId).filter((id): id is string => Boolean(id)),
+              (response.messages ?? [])
+                .map((message) => message.threadId)
+                .filter((id): id is string => Boolean(id)),
             ),
           ];
 
