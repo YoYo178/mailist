@@ -11,7 +11,7 @@ export interface EmailTriageJobResult {
   emailId: string;
 }
 
-export const TRIAGE_STATUSES = ['pending', 'processing', 'completed', 'failed'] as const;
+export const TRIAGE_STATUSES = ['pending', 'processing', 'completed', 'skipped', 'failed'] as const;
 export type TTriageStatus = (typeof TRIAGE_STATUSES)[number];
 
 export const TRIAGE_PRIORITIES = ['urgent', 'high', 'normal', 'low'] as const;

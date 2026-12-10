@@ -1,9 +1,10 @@
 import type { EmailService } from '@/modules/emails/email.service.js';
 import type { LLMService } from '@/modules/llm/llm.service.js';
+import { TRIAGE_DECISION_SYSTEM_PROMPT } from '@prompts/triage-decision.prompts.js';
 import { TRIAGE_SYSTEM_PROMPT } from '@prompts/triage.prompts.js';
 import { ActionItemNotFoundError, TriageNotFoundError } from './triage.errors.js';
 import type { TriageRepository } from './triage.repository.js';
-import { triageOutputSchema } from './triage.schema.js';
+import { triageDecisionSchema, triageOutputSchema } from './triage.schema.js';
 import type { ITriageActionItem, TActionItemStatus } from './triage.types.js';
 
 export class TriageService {
@@ -26,7 +27,8 @@ export class TriageService {
     if (!triage) return;
 
     try {
-      const threadMessages = await this.emailService.getByThreadId(userId, email.threadId);
+      const threadMessages = (await this.emailService.getByThreadId(userId, email.threadId))
+        .filter((message) => message.connectedAccountId.equals(email.connectedAccountId));
 
       const currentMessageIndex = threadMessages.findIndex(
         (message) => message._id.toString() === email._id.toString(),
@@ -36,24 +38,37 @@ export class TriageService {
         currentMessageIndex > 0
           ? threadMessages
               .slice(0, currentMessageIndex)
-              .slice(-10)
               .map((message) => ({
                 from: message.from,
                 date: message.date,
+                sentByOwner: message.labelIds.includes('SENT'),
                 body: (message.textBody || message.snippet || '').slice(0, 2000),
               }))
           : [];
 
+      const prompt = JSON.stringify({
+        from: email.from,
+        to: email.to,
+        subject: email.subject,
+        date: email.date,
+        sentByOwner: email.labelIds.includes('SENT'),
+        body: email.textBody || email.snippet,
+        conversationHistory,
+      });
+      const decision = await this.llmService.generate({
+        systemInstruction: TRIAGE_DECISION_SYSTEM_PROMPT,
+        prompt,
+        responseSchema: triageDecisionSchema,
+      });
+
+      if (decision.reason === 'none') {
+        await this.triageRepository.markSkipped(emailId);
+        return;
+      }
+
       const result = await this.llmService.generate({
         systemInstruction: TRIAGE_SYSTEM_PROMPT,
-        prompt: JSON.stringify({
-          from: email.from,
-          to: email.to,
-          subject: email.subject,
-          date: email.date,
-          body: email.textBody || email.snippet,
-          conversationHistory,
-        }),
+        prompt,
         responseSchema: triageOutputSchema,
       });
 

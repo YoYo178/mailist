@@ -67,6 +67,14 @@ export class TriageRepository {
     ).exec();
   }
 
+  async markSkipped(emailId: string) {
+    return Triage.findOneAndUpdate(
+      { emailId, status: 'processing' },
+      { $set: { status: 'skipped', processedAt: new Date(), error: null } },
+      { runValidators: true },
+    ).exec();
+  }
+
   async claimForProcessing(emailId: string) {
     return Triage.findOneAndUpdate(
       { emailId, status: { $in: ['pending', 'failed'] } },
