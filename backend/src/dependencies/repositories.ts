@@ -1,4 +1,5 @@
 import { EmailRepository } from '@/modules/emails/email.repository.js';
+import { FollowUpRepository } from '@/modules/agents/follow-ups/follow-up.repository.js';
 import { GmailRepository } from '@/modules/integrations/gmail/gmail.repository.js';
 import { LLMRepository } from '@/modules/llm/llm.repository.js';
 import { TriageRepository } from '@/modules/triage/triage.repository.js';
@@ -9,6 +10,7 @@ export const userRepository = new UserRepository();
 export const gmailRepository = new GmailRepository();
 
 export const emailRepository = new EmailRepository();
+export const followUpRepository = new FollowUpRepository();
 
 export const triageRepository = new TriageRepository();
 

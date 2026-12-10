@@ -5,6 +5,7 @@ import { TokenEncryptionService } from '@/infrastructure/security/token-encrypti
 import { AgentOrchestrator } from '@/modules/agents/agent.orchestrator.js';
 import { AuthService } from '@/modules/auth/auth.service.js';
 import { EmailService } from '@/modules/emails/email.service.js';
+import { FollowUpService } from '@/modules/agents/follow-ups/follow-up.service.js';
 import { GmailOauthStateService } from '@/modules/integrations/gmail/oauth/gmail.oauth-state.service.js';
 import { GmailOauthService } from '@/modules/integrations/gmail/oauth/gmail.oauth.service.js';
 import { GmailService } from '@/modules/integrations/gmail/gmail.service.js';
@@ -48,4 +49,10 @@ export const gmailService = new GmailService(
 export const llmService = new LLMService(geminiClient, llmRepository);
 
 export const triageService = new TriageService(triageRepository, emailService, llmService);
+const followUpService = new FollowUpService(
+  followUpRepository,
+  emailService,
+  gmailRepository,
+  llmService,
+);
 export const agentOrchestrator = new AgentOrchestrator(followUpService);
