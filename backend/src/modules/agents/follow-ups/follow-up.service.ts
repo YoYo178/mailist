@@ -3,18 +3,8 @@ import type { EmailService } from '@/modules/emails/email.service.js';
 import type { GmailRepository } from '@/modules/integrations/gmail/gmail.repository.js';
 import type { LLMService } from '@/modules/llm/llm.service.js';
 import { FOLLOW_UP_SYSTEM_PROMPT } from '@prompts/follow-up.prompts.js';
-import z from 'zod';
 import type { FollowUpRepository } from './follow-up.repository.js';
-
-const evidenceSchema = z.object({
-  emailId: z.string(),
-  quote: z.string().trim().min(1).max(500),
-});
-
-const decisionSchema = z.object({
-  commitment: evidenceSchema.extend({ description: z.string().trim().min(1).max(200) }).nullable(),
-  completion: evidenceSchema.nullable(),
-});
+import { decisionSchema } from './follow-up.schema.js';
 
 function messageBody(message: IEmail) {
   const text = message.textBody || message.snippet || '';
