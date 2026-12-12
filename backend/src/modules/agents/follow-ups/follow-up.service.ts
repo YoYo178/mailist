@@ -33,7 +33,7 @@ export class FollowUpService {
       threadId: email.threadId,
     };
     const existing = await this.repository.find(key);
-    if (existing?.completion) return;
+    if (existing?.remarks) return;
 
     const accountId = email.connectedAccountId.toString();
     const thread = (await this.emails.getByThreadId(userId, email.threadId)).filter(
@@ -41,6 +41,12 @@ export class FollowUpService {
     );
     const latest = thread.at(-1);
     if (latest?._id.toString() !== emailId) return;
+
+    if (existing?.completion) {
+      const completionId = existing.completion.emailId.toString();
+      const completedEmail = thread.find((message) => message._id.toString() === completionId);
+      if (!completedEmail?.date || email.date <= completedEmail.date) return;
+    }
 
     const recent = thread.slice(-12);
     const messages = recent.map((message) => ({
@@ -57,6 +63,7 @@ export class FollowUpService {
         trackedCommitment: existing
           ? { description: existing.description, quote: existing.commitment.quote }
           : null,
+        recordedCompletion: existing?.completion ?? null,
         messages,
       }),
       responseSchema: decisionSchema,
@@ -95,14 +102,32 @@ export class FollowUpService {
         followUp = null;
     }
 
-    if (followUp && !followUp.completion && completion && resolution) {
+    let recordedCompletion = followUp?.completion;
+    if (followUp && !recordedCompletion && completion && resolution) {
       const sourceId = followUp.commitment.emailId.toString();
       const committedEmail = thread.find((message) => message._id.toString() === sourceId);
       const resolvedEmail = thread.find((message) => message._id.toString() === resolution.emailId);
       if (committedEmail?.date && resolvedEmail?.date && resolvedEmail.date > committedEmail.date) {
-        await this.repository.close(key, followUp.commitment, {
+        recordedCompletion = {
           emailId: resolvedEmail._id,
           quote: completion.quote,
+        };
+        await this.repository.close(key, followUp.commitment, recordedCompletion);
+      }
+    }
+
+    const remarks = decision.remarks;
+    if (recordedCompletion && remarks) {
+      const completionId = recordedCompletion.emailId.toString();
+      const completedEmail = thread.find((message) => message._id.toString() === completionId);
+      const remarkIndex = messages.findIndex(
+        (message) => message.emailId === remarks.emailId && message.body.includes(remarks.quote),
+      );
+      const remarkEmail = recent[remarkIndex];
+      if (completedEmail?.date && remarkEmail?.date && remarkEmail.date > completedEmail.date) {
+        await this.repository.addRemarks(key, recordedCompletion.emailId, {
+          emailId: remarkEmail._id,
+          quote: remarks.quote,
         });
       }
     }

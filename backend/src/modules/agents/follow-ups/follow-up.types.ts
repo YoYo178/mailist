@@ -15,4 +15,5 @@ export interface FollowUp extends FollowUpKey {
   description: string;
   commitment: Evidence;
   completion: Evidence | null;
+  remarks?: Evidence | null;
 }

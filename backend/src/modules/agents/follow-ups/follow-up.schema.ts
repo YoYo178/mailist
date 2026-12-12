@@ -8,4 +8,5 @@ export const evidenceSchema = z.object({
 export const decisionSchema = z.object({
   commitment: evidenceSchema.extend({ description: z.string().trim().min(1).max(200) }).nullable(),
   completion: evidenceSchema.nullable(),
+  remarks: evidenceSchema.nullable(),
 });

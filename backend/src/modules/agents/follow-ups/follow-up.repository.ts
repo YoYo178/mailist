@@ -26,4 +26,11 @@ export class FollowUpRepository {
   async deleteForAccount(connectedAccountId: string) {
     await FollowUpModel.deleteMany({ connectedAccountId }).exec();
   }
+
+  async addRemarks(key: FollowUpKey, completionEmailId: Evidence['emailId'], remarks: Evidence) {
+    await FollowUpModel.updateOne(
+      { ...key, 'completion.emailId': completionEmailId, remarks: null },
+      { $set: { remarks } },
+    ).exec();
+  }
 }

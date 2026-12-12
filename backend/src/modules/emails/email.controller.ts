@@ -90,6 +90,7 @@ export class EmailController {
           description: followUp.description,
           commitment: followUp.commitment,
           completion: followUp.completion,
+          remarks: followUp.remarks ?? null,
         },
       },
     };

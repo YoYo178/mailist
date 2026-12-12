@@ -17,6 +17,7 @@ const schema = new Schema<FollowUp>(
     description: { type: String, required: true },
     commitment: { type: evidenceSchema, required: true },
     completion: { type: evidenceSchema, default: null },
+    remarks: { type: evidenceSchema, default: null },
   },
   { timestamps: true },
 );
