@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
-import type { Evidence, FollowUp } from "./follow-up.types.js";
+import type { IEvidence, IFollowUp } from "./follow-up.types.js";
 
-const evidenceSchema = new Schema<Evidence>(
+const evidenceSchema = new Schema<IEvidence>(
   {
     emailId: { type: Schema.Types.ObjectId, required: true },
     quote: { type: String, required: true },
@@ -9,7 +9,7 @@ const evidenceSchema = new Schema<Evidence>(
   { _id: false },
 );
 
-const schema = new Schema<FollowUp>(
+const schema = new Schema<IFollowUp>(
   {
     userId: { type: Schema.Types.ObjectId, required: true },
     connectedAccountId: { type: Schema.Types.ObjectId, required: true },
@@ -24,4 +24,4 @@ const schema = new Schema<FollowUp>(
 
 schema.index({ connectedAccountId: 1, threadId: 1 }, { unique: true });
 
-export const FollowUpModel = model<FollowUp>('FollowUp', schema);
+export const FollowUpModel = model<IFollowUp>('FollowUp', schema);
