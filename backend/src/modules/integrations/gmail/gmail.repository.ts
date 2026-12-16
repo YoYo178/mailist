@@ -66,6 +66,13 @@ export class GmailRepository {
     return ConnectedAccount.find({ provider: 'google' }).distinct('userId').exec();
   }
 
+  async findReplyAccount(userId: string, accountId: string) {
+    return ConnectedAccount.findOne({ _id: accountId, userId, provider: 'google' })
+      .select('email scopes')
+      .lean()
+      .exec();
+  }
+
   async findByUserIdWithTokens(userId: string) {
     return ConnectedAccount.findOne({ userId, provider: 'google' })
       .select('+accessToken +refreshToken')

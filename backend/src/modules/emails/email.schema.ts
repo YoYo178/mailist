@@ -34,4 +34,8 @@ export const emailReviewedBodySchema = z.object({
   reviewed: z.boolean(),
 });
 
+export const approveEmailReplySchema = z.object({
+  approval: z.string().regex(/^[a-f\d]{64}$/),
+});
+
 export type TEmailReviewedBody = z.infer<typeof emailReviewedBodySchema>;

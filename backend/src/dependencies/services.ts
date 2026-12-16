@@ -6,9 +6,10 @@ import { AgentOrchestrator } from '@/modules/agents/agent.orchestrator.js';
 import { FollowUpAgent } from '@/modules/agents/follow-ups/follow-up.agent.js';
 import { FollowUpService } from '@/modules/agents/follow-ups/follow-up.service.js';
 import { AuthService } from '@/modules/auth/auth.service.js';
+import { EmailReplyService } from '@/modules/emails/email-reply/email-reply.service.js';
 import { EmailService } from '@/modules/emails/email.service.js';
 import { GmailService } from '@/modules/integrations/gmail/gmail.service.js';
-import { GmailFollowUpMailboxService } from '@/modules/integrations/gmail/mailbox/gmail-follow-up-mailbox.service.js';
+import { GmailMailboxService } from '@/modules/integrations/gmail/mailbox/gmail.mailbox.service.js';
 import { GmailOauthStateService } from '@/modules/integrations/gmail/oauth/gmail.oauth-state.service.js';
 import { GmailOauthService } from '@/modules/integrations/gmail/oauth/gmail.oauth.service.js';
 import { LLMService } from '@/modules/llm/llm.service.js';
@@ -17,6 +18,7 @@ import { UserService } from '@/modules/users/user.service.js';
 import { geminiClient, gmailClient } from './clients.js';
 import { gmailParser } from './parsers.js';
 import {
+  emailReplyRepository,
   emailRepository,
   followUpRepository,
   gmailRepository,
@@ -33,7 +35,7 @@ export const tokenEncryptionService = new TokenEncryptionService();
 
 export const followUpService = new FollowUpService(followUpRepository);
 
-export const emailService = new EmailService(emailRepository);
+export const emailService = new EmailService(emailRepository, followUpService);
 
 export const gmailOauthStateService = new GmailOauthStateService();
 export const gmailOauthService = new GmailOauthService(googleOauth2Client);
@@ -51,14 +53,23 @@ export const gmailService = new GmailService(
   emailTriageQueue,
   followUpService,
 );
-export const gmailFollowUpMailboxService = new GmailFollowUpMailboxService(
+
+export const gmailMailbox = new GmailMailboxService(
   emailService,
   gmailRepository,
+  gmailService,
+  gmailClient,
 );
 
 export const llmService = new LLMService(geminiClient, llmRepository);
 
 export const triageService = new TriageService(triageRepository, emailService, llmService);
+
+export const emailReplyService = new EmailReplyService(
+  emailService,
+  gmailMailbox,
+  emailReplyRepository,
+);
 
 export const followUpAgent = new FollowUpAgent(followUpService, gmailMailbox, llmService);
 

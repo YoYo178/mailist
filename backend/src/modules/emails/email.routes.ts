@@ -1,4 +1,8 @@
-import { emailController, triageController } from '@/dependencies/controllers.js';
+import {
+  emailController,
+  emailReplyController,
+  triageController,
+} from '@/dependencies/controllers.js';
 import { authMiddleware } from '@/dependencies/middlewares.js';
 import { routeWrapper } from '@/lib/api.lib.js';
 import { Router } from 'express';
@@ -29,6 +33,18 @@ emailRouter.patch(
   '/:emailId/suggested-reply',
   authMiddleware.authenticate,
   routeWrapper(triageController.updateSuggestedReply),
+);
+
+emailRouter.get(
+  '/:emailId/reply',
+  authMiddleware.authenticate,
+  routeWrapper(emailReplyController.preview),
+);
+
+emailRouter.post(
+  '/:emailId/reply',
+  authMiddleware.authenticate,
+  routeWrapper(emailReplyController.send),
 );
 
 emailRouter.get('/:emailId', authMiddleware.authenticate, routeWrapper(emailController.getById));

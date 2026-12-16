@@ -120,4 +120,28 @@ export class GmailClient {
 
     return data;
   }
+
+  async getReplyMetadata(accessToken: string, messageId: string) {
+    const gmail = this.getClient(accessToken);
+    const { data } = await this.withRetry(
+      () =>
+        gmail.users.messages.get({
+          userId: 'me',
+          id: messageId,
+          format: 'metadata',
+          metadataHeaders: ['From', 'Reply-To', 'Subject', 'Message-ID', 'References'],
+        }),
+      'getReplyMetadata',
+    );
+    return data;
+  }
+
+  async sendReply(accessToken: string, threadId: string, raw: string) {
+    const gmail = this.getClient(accessToken);
+    const { data } = await gmail.users.messages.send(
+      { userId: 'me', requestBody: { threadId, raw } },
+      { retry: false, timeout: 20_000 },
+    );
+    return data;
+  }
 }

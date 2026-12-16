@@ -42,3 +42,9 @@ export const GmailTokenRefreshFailedError = (message?: string) =>
     message: message ?? 'Unable to refresh Gmail credentials. Please try again.',
     statusCode: HttpStatus.BAD_GATEWAY,
   });
+
+export const MessageNotInThreadError = (message?: string) =>
+  new ApiError({
+    message: message ?? 'Replies can only be sent to a received message in this thread.',
+    statusCode: HttpStatus.BAD_REQUEST,
+  });

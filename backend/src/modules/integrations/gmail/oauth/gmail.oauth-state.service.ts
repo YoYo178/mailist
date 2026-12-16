@@ -7,10 +7,10 @@ export class GmailOauthStateService {
     return `oauth:gmail:${state}`;
   }
 
-  async create(userId: string, sessionId: string): Promise<string> {
+  async create(userId: string, sessionId: string, upgradeEmail?: string): Promise<string> {
     const state = randomBytes(32).toString('hex');
 
-    const value: IOauthState = { userId, sessionId };
+    const value: IOauthState = { userId, sessionId, ...(upgradeEmail && { upgradeEmail }) };
 
     await redis.set(this.createKey(state), JSON.stringify(value), 'EX', 600);
 

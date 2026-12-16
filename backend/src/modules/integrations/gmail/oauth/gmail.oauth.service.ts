@@ -4,14 +4,15 @@ import type { Auth } from 'googleapis';
 import { InvalidGoogleAccountError, UnverifiedGoogleAccountError } from '../gmail.errors.js';
 
 const scopes = ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/gmail.readonly'];
+export const GMAIL_SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
 
 export class GmailOauthService {
   constructor(private oauth2Client: Auth.OAuth2Client) {}
 
-  getAuthorizationUrl(state: string): string {
+  getAuthorizationUrl(state: string, allowSend = false): string {
     return this.oauth2Client.generateAuthUrl({
       access_type: 'offline',
-      scope: scopes,
+      scope: allowSend ? [...scopes, GMAIL_SEND_SCOPE] : scopes,
       state,
       include_granted_scopes: true,
       prompt: 'consent',

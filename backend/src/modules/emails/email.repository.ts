@@ -1,7 +1,13 @@
 import { Triage } from '@/modules/triage/triage.model.js';
 import mongoose from 'mongoose';
-import { Email, type IEmail, type TInputEmail } from './email.model.js';
-import type { IEmailListFilters, IEmailListResult, IEmailWithTriage } from './email.types.js';
+import { Email } from './email.model.js';
+import type {
+  IEmail,
+  IEmailListFilters,
+  IEmailListResult,
+  IEmailWithTriage,
+  TInputEmail,
+} from './email.types.js';
 
 const TRIAGE_LOOKUP_OBJ = {
   $lookup: {

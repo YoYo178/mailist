@@ -1,38 +1,5 @@
-import type { IParsedGmailMessage } from '@/modules/integrations/gmail/gmail.types.js';
-import type {
-  IBaseMongoDocumentWithTimestamp,
-  TMongoFieldsWithTimestamp,
-} from '@/types/mongodb.types.js';
-import type { Types } from 'mongoose';
 import { model, Schema } from 'mongoose';
-
-interface IEmail extends IBaseMongoDocumentWithTimestamp {
-  userId: Types.ObjectId;
-  connectedAccountId: Types.ObjectId;
-
-  messageId: string;
-  threadId: string;
-
-  labelIds: string[];
-
-  from: string | null;
-  to: string[];
-  cc: string[];
-  bcc: string[];
-
-  subject: string | null;
-  date: Date | null;
-
-  textBody: string | null;
-  htmlBody: string | null;
-  snippet: string | null;
-
-  attachments: IParsedGmailMessage['attachments'];
-
-  reviewedAt: Date | null;
-}
-
-export type TInputEmail = Omit<IEmail, TMongoFieldsWithTimestamp | 'reviewedAt'>;
+import type { IEmail } from './email.types.js';
 
 const emailSchema = new Schema<IEmail>(
   {
@@ -79,6 +46,4 @@ emailSchema.index({ connectedAccountId: 1, messageId: 1 }, { unique: true });
 emailSchema.index({ userId: 1, date: -1 });
 emailSchema.index({ userId: 1, threadId: 1 });
 
-const Email = model<IEmail>('Email', emailSchema);
-
-export { Email, type IEmail };
+export const Email = model<IEmail>('Email', emailSchema);

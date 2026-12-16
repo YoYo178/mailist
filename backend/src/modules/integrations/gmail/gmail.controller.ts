@@ -24,6 +24,7 @@ export class GmailController {
     const targetUrl = await this.gmailService.getAuthorizationUrl(
       req.user._id.toString(),
       req.sessionID,
+      req.query['send'] === 'true',
     );
 
     return {

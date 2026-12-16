@@ -1,55 +1,9 @@
-import { HttpStatus } from '@/lib/http.lib.js';
+import { getIncidentType, isRetryableError, LLMTimeoutError } from '@/lib/llm.lib.js';
 import type { LLMRepository } from './llm.repository.js';
 import type { ILLMGenerationRequest, ILLMProvider, TLLMFailureIncident } from './llm.types.js';
 
 const PROMPT_TIMEOUT = 60 * 1000; // 1 minute
 const RATE_LIMIT_COOLDOWN = 2 * 24 * 60 * 60 * 1000; // 2 days (48 hours)
-
-class LLMTimeoutError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'LLMTimeoutError';
-  }
-}
-
-function getStatusCode(error: unknown): number | null {
-  if (!error || typeof error !== 'object') return null;
-
-  const status =
-    'status' in error ? error.status : 'statusCode' in error ? error.statusCode : undefined;
-
-  return typeof status === 'number' ? status : null;
-}
-
-function isRetryableError(error: unknown): boolean {
-  const status = getStatusCode(error);
-
-  return (
-    error instanceof LLMTimeoutError ||
-    (status !== null && [408, 429, 500, 502, 503, 504].includes(status))
-  );
-}
-
-function getIncidentType(error: unknown): TLLMFailureIncident {
-  const status = getStatusCode(error);
-
-  if (error instanceof LLMTimeoutError) {
-    return { incidentType: 'timeout' };
-  }
-
-  if (status === HttpStatus.TOO_MANY_REQUESTS) {
-    return {
-      incidentType: 'rate-limit',
-      rateLimitedAt: new Date(),
-    };
-  }
-
-  if (status === HttpStatus.REQUEST_TIMEOUT || status === HttpStatus.GATEWAY_TIMEOUT) {
-    return { incidentType: 'timeout' };
-  }
-
-  return { incidentType: 'generic' };
-}
 
 export class LLMService {
   constructor(

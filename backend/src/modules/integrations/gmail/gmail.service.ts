@@ -1,7 +1,8 @@
 import type { GmailClient } from '@/infrastructure/google/gmail.client.js';
 import type { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
+import { isInvalidGrantError } from '@/lib/gmail.lib.js';
+import type { FollowUpService } from '@/modules/agents/follow-ups/follow-up.service.js';
 import type { EmailService } from '@/modules/emails/email.service.js';
-import type { FollowUpRepository } from '@/modules/agents/follow-ups/follow-up.repository.js';
 import type { EmailTriageJobData, EmailTriageJobResult } from '@/modules/triage/triage.types.js';
 import type { Queue } from 'bullmq';
 import type { gmail_v1 } from 'googleapis';
@@ -21,20 +22,6 @@ import type { GmailOauthStateService } from './oauth/gmail.oauth-state.service.j
 import type { GmailOauthService } from './oauth/gmail.oauth.service.js';
 import type { GmailParser } from './sync/gmail.parser.js';
 
-function isInvalidGrantError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-
-  const response = 'response' in error ? error.response : undefined;
-
-  if (!response || typeof response !== 'object') return false;
-
-  const data = 'data' in response ? response.data : undefined;
-
-  if (!data || typeof data !== 'object') return false;
-
-  return 'error' in data && data.error === 'invalid_grant';
-}
-
 export class GmailService {
   constructor(
     private gmailOAuthService: GmailOauthService,
@@ -47,13 +34,15 @@ export class GmailService {
 
     private emailSyncQueue: Queue<GmailSyncJobData, GmailSyncJobResult>,
     private emailTriageQueue: Queue<EmailTriageJobData, EmailTriageJobResult>,
-    private followUps: FollowUpRepository,
+    private followUpService: FollowUpService,
   ) {}
 
-  async getAuthorizationUrl(userId: string, sessionId: string): Promise<string> {
-    const state = await this.gmailOauthStateService.create(userId, sessionId);
+  async getAuthorizationUrl(userId: string, sessionId: string, allowSend = false): Promise<string> {
+    const account = allowSend ? await this.gmailRepository.findByUserId(userId) : null;
+    if (allowSend && !account) throw GmailAccountNotFoundError();
+    const state = await this.gmailOauthStateService.create(userId, sessionId, account?.email);
 
-    return this.gmailOAuthService.getAuthorizationUrl(state);
+    return this.gmailOAuthService.getAuthorizationUrl(state, allowSend);
   }
 
   async handleAuthorizationDenial(state: string, sessionId: string): Promise<never> {
@@ -76,6 +65,17 @@ export class GmailService {
     if (!tokens.access_token || !tokens.id_token) throw InvalidGoogleAccountError();
 
     const identity = await this.gmailOAuthService.getAccountIdentity(tokens.id_token);
+    if (oauthState.upgradeEmail) {
+      const account = await this.gmailRepository.findByUserId(oauthState.userId);
+      if (
+        identity.email !== oauthState.upgradeEmail ||
+        account?.email !== oauthState.upgradeEmail
+      ) {
+        throw InvalidGoogleAccountError(
+          'Grant send permission using the Gmail account already connected.',
+        );
+      }
+    }
 
     await this.gmailRepository.upsert({
       userId: new mongoose.Types.ObjectId(oauthState.userId),
@@ -210,7 +210,7 @@ export class GmailService {
       const query = account.lastSyncedAt
         ? `after:${Math.floor(account.lastSyncedAt.getTime() / 1000) - 300}`
         : undefined;
-      let pageToken = query ? null : account.syncPageToken ?? null;
+      let pageToken = query ? null : (account.syncPageToken ?? null);
       const syncStartedAt = pageToken ? account.createdAt : new Date();
 
       do {
@@ -321,7 +321,7 @@ export class GmailService {
     await this.emailService.deleteByConnectedAccountId(accountId);
 
     await this.gmailRepository.deleteByUserId(userId);
-    await this.followUps.deleteForAccount(accountId);
+    await this.followUpService.deleteForAccount(accountId);
   }
 
   async removePendingSyncJobs(userId: string): Promise<void> {

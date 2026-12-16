@@ -1,26 +1,7 @@
+import { cleanText } from '@/lib/gmail.lib.js';
+import type { IEmailAttachment } from '@/modules/emails/email.types.js';
 import type { gmail_v1 } from 'googleapis';
-import type { IParsedGmailAttachment, IParsedGmailMessage } from '../gmail.types.js';
-
-function cleanText(text: string | null | undefined): string | null {
-  if (!text) return null;
-
-  const cleaned = text
-    // 1. Remove invisible format & joiner characters used in email preview hacks
-    // - \u034F: Combining Grapheme Joiner (CGJ)
-    // - \u200B-\u200F: Zero-width space, non-joiner, joiner, LTR/RTL marks
-    // - \u202A-\u202E, \u2060-\u2069: Directional formatting, Word Joiner, invisible operators
-    // - \uFEFF: Zero-width no-break space (BOM)
-    // - \u00AD: Soft hyphen
-    // - \u180E: Mongolian vowel separator
-    // - \u2800: Braille Pattern Blank (commonly used as a visual spacer)
-    .replace(/[\u034F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD\u180E\u2800]/g, '')
-    // 2. Collapse consecutive whitespace (including &nbsp; \u00A0 and en/em spaces) into a single space
-    .replace(/[\s\u00A0\u2000-\u200A\u202F\u205F\u3000]+/g, ' ')
-    // 3. Trim leading and trailing spaces LAST
-    .trim();
-
-  return cleaned || null;
-}
+import type { IParsedGmailMessage } from '../gmail.types.js';
 
 export class GmailParser {
   private decodeBody(data: string | null): string | null {
@@ -57,7 +38,7 @@ export class GmailParser {
 
   private extractAttachments(
     part: gmail_v1.Schema$MessagePart | undefined,
-    attachments: IParsedGmailAttachment[],
+    attachments: IEmailAttachment[],
   ): void {
     if (!part) return;
 
@@ -94,7 +75,7 @@ export class GmailParser {
 
     this.extractBodies(message.payload, bodies);
 
-    const attachments: IParsedGmailAttachment[] = [];
+    const attachments: IEmailAttachment[] = [];
 
     this.extractAttachments(message.payload, attachments);
 

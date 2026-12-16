@@ -1,21 +1,14 @@
+import type { IEmailAttachment } from '@/modules/emails/email.types.js';
 import type { IConnectedAccount } from './gmail.model.js';
 
 export interface IOauthState {
   userId: string;
   sessionId: string;
-}
-
-export interface IParsedGmailAttachment {
-  filename: string;
-  mimeType: string | null;
-  attachmentId: string | null;
-  size: number;
-  contentId: string | null;
-  disposition: string | null;
+  upgradeEmail?: string;
 }
 
 export interface IParsedGmailMessage {
-  attachments: IParsedGmailAttachment[];
+  attachments: IEmailAttachment[];
   messageId: string;
   threadId: string;
   labelIds: string[];
