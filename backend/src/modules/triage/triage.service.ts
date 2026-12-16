@@ -26,8 +26,9 @@ export class TriageService {
     if (!triage) return;
 
     try {
-      const threadMessages = (await this.emailService.getByThreadId(userId, email.threadId))
-        .filter((message) => message.connectedAccountId.equals(email.connectedAccountId));
+      const threadMessages = (await this.emailService.getByThreadId(userId, email.threadId)).filter(
+        (message) => message.connectedAccountId.equals(email.connectedAccountId),
+      );
 
       const currentMessageIndex = threadMessages.findIndex(
         (message) => message._id.toString() === email._id.toString(),
@@ -35,14 +36,12 @@ export class TriageService {
 
       const conversationHistory =
         currentMessageIndex > 0
-          ? threadMessages
-              .slice(0, currentMessageIndex)
-              .map((message) => ({
-                from: message.from,
-                date: message.date,
-                sentByOwner: message.labelIds.includes('SENT'),
-                body: (message.textBody || message.snippet || '').slice(0, 2000),
-              }))
+          ? threadMessages.slice(0, currentMessageIndex).map((message) => ({
+              from: message.from,
+              date: message.date,
+              sentByOwner: message.labelIds.includes('SENT'),
+              body: (message.textBody || message.snippet || '').slice(0, 2000),
+            }))
           : [];
 
       const prompt = JSON.stringify({

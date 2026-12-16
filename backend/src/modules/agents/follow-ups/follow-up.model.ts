@@ -1,5 +1,5 @@
-import { Schema, model } from "mongoose";
-import type { IEvidence, IFollowUp } from "./follow-up.types.js";
+import { Schema, model } from 'mongoose';
+import type { IEvidence, IFollowUp } from './follow-up.types.js';
 
 const evidenceSchema = new Schema<IEvidence>(
   {

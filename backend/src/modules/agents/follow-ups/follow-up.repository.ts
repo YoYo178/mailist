@@ -31,7 +31,11 @@ export class FollowUpRepository {
     await FollowUpModel.deleteMany({ connectedAccountId }).exec();
   }
 
-  async addRemarks(key: IFollowUpKey, completionEmailId: IEvidence['emailId'], remarks: IEvidence): Promise<void> {
+  async addRemarks(
+    key: IFollowUpKey,
+    completionEmailId: IEvidence['emailId'],
+    remarks: IEvidence,
+  ): Promise<void> {
     await FollowUpModel.updateOne(
       { ...key, 'completion.emailId': completionEmailId, remarks: null },
       { $set: { remarks } },
