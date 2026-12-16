@@ -9,7 +9,7 @@ import type {
   IFollowUpMessage,
   TRecentMessage,
 } from './follow-up.types.js';
-import { extractMessageBody, findLaterEvidence, findQuotedMessage } from './follow-up.utils.js';
+import { extractMessageBody, findLaterEvidence, findQuotedMessage } from './follow-up.lib.js';
 
 export class FollowUpService {
   constructor(
