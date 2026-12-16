@@ -3,6 +3,7 @@ import { emailSyncQueue } from '@/infrastructure/queue/queues/email-sync.queue.j
 import { emailTriageQueue } from '@/infrastructure/queue/queues/email-triage.queue.js';
 import { TokenEncryptionService } from '@/infrastructure/security/token-encryption.service.js';
 import { AgentOrchestrator } from '@/modules/agents/agent.orchestrator.js';
+import { FollowUpAgent } from '@/modules/agents/follow-ups/follow-up.agent.js';
 import { FollowUpService } from '@/modules/agents/follow-ups/follow-up.service.js';
 import { AuthService } from '@/modules/auth/auth.service.js';
 import { EmailService } from '@/modules/emails/email.service.js';
@@ -30,6 +31,8 @@ export const authService = new AuthService(userService);
 
 export const tokenEncryptionService = new TokenEncryptionService();
 
+export const followUpService = new FollowUpService(followUpRepository);
+
 export const emailService = new EmailService(emailRepository);
 
 export const gmailOauthStateService = new GmailOauthStateService();
@@ -46,7 +49,7 @@ export const gmailService = new GmailService(
 
   emailSyncQueue,
   emailTriageQueue,
-  followUpRepository,
+  followUpService,
 );
 export const gmailFollowUpMailboxService = new GmailFollowUpMailboxService(
   emailService,
@@ -57,10 +60,6 @@ export const llmService = new LLMService(geminiClient, llmRepository);
 
 export const triageService = new TriageService(triageRepository, emailService, llmService);
 
-const followUpService = new FollowUpService(
-  followUpRepository,
-  gmailFollowUpMailboxService,
-  llmService,
-);
+export const followUpAgent = new FollowUpAgent(followUpService, gmailMailbox, llmService);
 
-export const agentOrchestrator = new AgentOrchestrator(followUpService);
+export const agentOrchestrator = new AgentOrchestrator(followUpAgent);
