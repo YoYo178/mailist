@@ -25,27 +25,27 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
-    "@google/genai": "^3.8.0",
-    "argon2": "^0.45.2",
-    "bullmq": "^6.7.13",
+    "@google/genai": "^3.9.0",
+    "argon2": "^0.45.3",
+    "bullmq": "^6.7.14",
     "connect-redis": "^11.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "googleapis": "^191.0.0",
-    "ioredis": "^6.1.1",
-    "mongoose": "^9.13.3",
+    "ioredis": "^6.2.0",
+    "mongoose": "^9.13.5",
     "redis": "^6.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
-    "@types/node": "^26.6.11",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "tsc-alias": "^1.9.12",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "7.1.0-beta"
   },
-  "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369"
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }
