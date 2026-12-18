@@ -1,15 +1,18 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  typedRoutes: true,
+  reactCompiler: true,
+
+  // Prefetch the static parts of a route while dynamic content loads on demand.
   cacheComponents: true,
   partialPrefetching: true,
-  reactCompiler: true,
+
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
       },
     },
   },
