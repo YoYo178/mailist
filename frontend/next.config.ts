@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+import env from '@/config/env';
+
 const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
@@ -15,6 +17,15 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
+  },
+
+  rewrites() {
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${env.API_BASE_URL}/api/v1/:path*`,
+      },
+    ];
   },
 };
 
